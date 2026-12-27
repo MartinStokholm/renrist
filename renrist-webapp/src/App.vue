@@ -2,6 +2,7 @@
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { productPrices } from './data/product-prices'
 import brandLogo from '../assets/brand_logo.JPG?url'
+import footerBrandLogo from '../assets/brand_logo_transparent_background.png?url'
 import heroImage from '../assets/product/full_set_with_paper.jpg'
 import trayImage from '../assets/product/trays.jpg'
 import paperImage from '../assets/product/paper.jpg'
@@ -869,7 +870,7 @@ watch(
           href="#"
           :aria-label="locale === 'da' ? 'RenRist hjem' : 'RenRist home'"
         >
-          <img class="brand-logo" :src="brandLogo" alt="" />
+          <img class="brand-logo" :src="footerBrandLogo" alt="" />
         </a>
         <p>{{ copy.footerLine }}</p>
         <a class="button button-light" href="#the-system"
