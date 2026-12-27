@@ -23,7 +23,6 @@ import stepFive from '../assets/product/usage/carousel_5.jpg'
 import stepSix from '../assets/product/usage/carousel_6.jpg'
 import stepSeven from '../assets/product/usage/carousel_7.jpg'
 import stepEight from '../assets/product/usage/carousel_8.jpg'
-import stepNine from '../assets/product/usage/carousel_9.jpg'
 import demonstrationVideo from '../assets/product/usage/product_demonstration.mp4?url'
 
 const systemImage = heroImage
@@ -51,6 +50,16 @@ const copy = computed(() => {
       howIntro: 'Three simple pieces make a smarter setup for the oven you already have.',
       stepLabel: 'Step',
       carouselLabel: 'RenRist setup instructions',
+      stepCaptions: [
+        'Position the rack on the two collection trays and click it into place.',
+        'Slide the trays toward the rack frame and click them into place.',
+        'Take the baking paper from the box and separate one sheet.',
+        'Place the outer fold of the paper over the outer wire and hold it in place.',
+        'Keep it in place, lift and pull the sheet over to the other side, then lower it into position.',
+        'Press in the corners and the system is ready to use. Remove the paper after roasting.',
+        'When cool, remove the trays by pushing horizontally against the two clips.',
+        'Pull out one of the retaining wires and lift the rack free from the trays.',
+      ],
       inspirationCarouselLabel: 'RenRist food inspiration',
       slideLabel: 'Slide',
       previousSlide: 'Previous photos',
@@ -123,25 +132,35 @@ const copy = computed(() => {
     },
     language: 'English',
     eyebrow: 'En bedre måde at stege på',
-    title: 'Sprød steg.<br>Mindre rengøring.',
+    title: 'Sprødt resultat.<br>Nemmere rengøring.',
     intro:
       'Mød RenRist: et enkelt stegesystem til ovnen, hvor varmen gør arbejdet, og overskydende fedt løber fra.',
     primaryCta: 'Find din ovnstørrelse',
     secondaryCta: 'Se hvordan det virker',
     proof: ['Ingen bradepande', 'Nem rengøring', 'Ekstra sprødt resultat'],
     howEyebrow: 'Lidt nemmere – hver gang',
-    howTitle: 'Læg i. Steg. Nyd.',
+    howTitle: 'Nemt at bruge',
     howIntro: 'Tre enkle dele giver en smartere løsning til den ovn, du allerede har.',
     stepLabel: 'Trin',
     carouselLabel: 'Billeder af RenRist-opsætningen',
+    stepCaptions: [
+      'Placer og klik risten ned på de to opsamlingsbakker for at montere dem fast',
+      'Skub og træk bakkerne i retning af rammen på risten og klik dem på',
+      'Træk stegepapiret ud af æsken og frigør et ark',
+      'Placer den yderste papir fold ned på den yderste tråd og hold fast',
+      'Fasthold - løft og træk arket over til den anden side og sænk arket ned på plads',
+      'Prik hjørnerne ind og systemet er klar til brug. Efter endt stegning fjernes papiret',
+      'Bakkerne aftages i KOLD tilstand ved at skubbe vandret ind på de to ”klips”',
+      'Træk ud i den ene fangtråd og risten kan nu løftes fri af bakkerne',
+    ],
     inspirationCarouselLabel: 'Madlavningsinspiration fra RenRist',
     slideLabel: 'Visning',
     previousSlide: 'Forrige billeder',
     nextSlide: 'Næste billeder',
     systemEyebrow: 'Din nye ovnfavorit',
-    systemTitle: 'Alt har sin plads.',
+    systemTitle: 'Et system til det hele',
     systemIntro:
-      'Det komplette system samler en specialrist, to aftagelige bakker og perforerede bageark.',
+      'Det komplette system består af en stilren ovnrist, to aftagelige bakker og perforerede bageark.',
     fullSetPriceDetail: 'Ovnrist og to aftagelige bakker',
     features: [
       'Stegning uden bradepande',
@@ -150,7 +169,11 @@ const copy = computed(() => {
       'Brug mindre vand og slip for sæberester fra bradepanden',
       'Et lækkert, sprødt resultat på den enkle måde',
     ],
-    parts: ['Det komplette sæt', 'To aftagelige bakker', 'Perforerede bageark'],
+    parts: [
+      'Det komplette sæt',
+      'To aftagelige bakker, nemme at rengøre i opvaskemaskine',
+      'Perforerede bageark',
+    ],
     sizesEyebrow: 'Passer til din ovn',
     sizesTitle: 'Find din RenRist-størrelse.',
     sizesIntro: 'Mål bredden på din ovnrist, og find målene herunder.',
@@ -160,7 +183,7 @@ const copy = computed(() => {
     sizeCta: 'I tvivl om størrelsen? Mål ovnristen, før du vælger.',
     inspirationEyebrow: 'Der er noget godt i ovnen',
     inspirationTitle: 'Inspiration til aftensmaden.',
-    inspirationText: 'Steg, gør sprød og del noget lækkert.',
+    inspirationText: 'Uendelige muligheder',
     contactEyebrow: 'Spørgsmål eller klar til at bestille?',
     contactTitle: 'Klar til RenRist?',
     contactIntro: 'Vælg det, du mangler, så kan du bestille via e-mail.',
@@ -224,17 +247,7 @@ const sizes = [
 ]
 
 const selectedModelNumber = ref('1')
-const stepsImages = [
-  stepOne,
-  stepTwo,
-  stepThree,
-  stepFour,
-  stepFive,
-  stepSix,
-  stepSeven,
-  stepEight,
-  stepNine,
-]
+const stepsImages = [stepOne, stepTwo, stepThree, stepFour, stepFive, stepSix, stepSeven, stepEight]
 const inspirationImages = [
   inspirationBacon,
   inspirationBeef,
@@ -508,6 +521,9 @@ watch(
                 <div class="instruction-image-wrap">
                   <img :src="stepsImages[stepPage]" :alt="copy.carouselLabel" loading="lazy" />
                 </div>
+                <figcaption class="instruction-caption">
+                  {{ copy.stepCaptions[stepPage] }}
+                </figcaption>
               </figure>
             </Transition>
           </div>
@@ -607,7 +623,23 @@ watch(
             </div>
           </article>
         </div>
-        <p class="size-tip"><span aria-hidden="true">↗</span>{{ copy.sizeCta }}</p>
+        <p class="size-tip">
+          <svg
+            class="size-tip-icon"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <circle cx="12" cy="12" r="9" />
+            <path d="M9.6 9a2.5 2.5 0 1 1 4.2 1.8c-1 .9-1.8 1.1-1.8 2.7" />
+            <path d="M12 17h.01" />
+          </svg>
+          {{ copy.sizeCta }}
+        </p>
       </section>
 
       <section class="inspiration-section">
@@ -708,7 +740,20 @@ watch(
               </label>
               <div class="order-action">
                 <button class="button button-primary order-button" type="submit">
-                  {{ copy.orderPaper }} <span aria-hidden="true">↗</span>
+                  {{ copy.orderPaper }}
+                  <svg
+                    class="button-icon"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <rect x="3" y="5" width="18" height="14" rx="2" />
+                    <path d="m3 7 9 6 9-6" />
+                  </svg>
                 </button>
               </div>
               <div class="order-prices">
@@ -753,7 +798,20 @@ watch(
               </label>
               <div class="order-action">
                 <button class="button button-primary order-button" type="submit">
-                  {{ copy.orderSystem }} <span aria-hidden="true">↗</span>
+                  {{ copy.orderSystem }}
+                  <svg
+                    class="button-icon"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <rect x="3" y="5" width="18" height="14" rx="2" />
+                    <path d="m3 7 9 6 9-6" />
+                  </svg>
                 </button>
               </div>
               <div class="order-prices">
@@ -784,7 +842,20 @@ watch(
               <p>{{ copy.questionIntro }}</p>
             </div>
             <a class="button button-outline" :href="questionEmailHref">
-              {{ copy.askQuestion }} <span aria-hidden="true">↗</span>
+              {{ copy.askQuestion }}
+              <svg
+                class="button-icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <rect x="3" y="5" width="18" height="14" rx="2" />
+                <path d="m3 7 9 6 9-6" />
+              </svg>
             </a>
           </div>
         </div>

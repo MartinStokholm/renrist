@@ -239,6 +239,12 @@ h3 {
   font-size: 16px;
 }
 
+.button-icon {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 auto;
+}
+
 .text-link {
   display: inline-flex;
   align-items: center;
@@ -408,6 +414,16 @@ h3 {
   grid-area: 1 / 1;
   width: min(100%, 780px);
   margin: 0;
+}
+
+.instruction-caption {
+  max-width: 700px;
+  margin: 0 auto;
+  padding: 18px 20px 0;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.6;
+  text-align: center;
 }
 
 .carousel-swap-enter-active,
@@ -653,9 +669,11 @@ h3 {
   font-size: 11px;
 }
 
-.size-tip span {
+.size-tip-icon {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 auto;
   color: #719642;
-  font-size: 15px;
 }
 
 .order-prices {
