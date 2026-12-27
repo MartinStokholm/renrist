@@ -249,9 +249,6 @@ const inspirationImages = [
 ]
 const stepPage = ref(0)
 const stepPageCount = computed(() => stepsImages.length)
-const visibleSteps = computed(() => [
-  { image: stepsImages[stepPage.value], number: stepPage.value + 1 },
-])
 const inspirationPage = ref(0)
 const inspirationPageCount = computed(() => Math.ceil(inspirationImages.length / 3))
 const inspirationSlides = computed(() =>
@@ -343,9 +340,43 @@ const sendOrderEmail = (orderType: 'refill' | 'system') => {
 let stepCarouselTimer: number | undefined
 let inspirationCarouselTimer: number | undefined
 
+const restartStepCarouselTimer = () => {
+  if (stepCarouselTimer !== undefined) {
+    window.clearInterval(stepCarouselTimer)
+  }
+  stepCarouselTimer = window.setInterval(nextStepPage, 8000)
+}
+
+const restartInspirationCarouselTimer = () => {
+  if (inspirationCarouselTimer !== undefined) {
+    window.clearInterval(inspirationCarouselTimer)
+  }
+  inspirationCarouselTimer = window.setInterval(nextInspirationPage, 8000)
+}
+
+const selectStepPage = (page: number) => {
+  stepPage.value = page
+  restartStepCarouselTimer()
+}
+
+const manuallyChangeStepPage = (direction: -1 | 1) => {
+  direction === 1 ? nextStepPage() : previousStepPage()
+  restartStepCarouselTimer()
+}
+
+const selectInspirationPage = (page: number) => {
+  inspirationPage.value = page
+  restartInspirationCarouselTimer()
+}
+
+const manuallyChangeInspirationPage = (direction: -1 | 1) => {
+  direction === 1 ? nextInspirationPage() : previousInspirationPage()
+  restartInspirationCarouselTimer()
+}
+
 onMounted(() => {
-  stepCarouselTimer = window.setInterval(nextStepPage, 6000)
-  inspirationCarouselTimer = window.setInterval(nextInspirationPage, 6000)
+  stepCarouselTimer = window.setInterval(nextStepPage, 8000)
+  inspirationCarouselTimer = window.setInterval(nextInspirationPage, 8000)
 })
 
 onUnmounted(() => {
@@ -472,11 +503,13 @@ watch(
           :aria-label="copy.carouselLabel"
         >
           <div class="instruction-track" aria-live="off">
-            <figure v-for="step in visibleSteps" :key="step.number" class="instruction-card">
-              <div class="instruction-image-wrap">
-                <img :src="step.image" :alt="copy.carouselLabel" loading="lazy" />
-              </div>
-            </figure>
+            <Transition name="carousel-swap">
+              <figure :key="stepPage" class="instruction-card">
+                <div class="instruction-image-wrap">
+                  <img :src="stepsImages[stepPage]" :alt="copy.carouselLabel" loading="lazy" />
+                </div>
+              </figure>
+            </Transition>
           </div>
           <div class="carousel-controls">
             <div class="carousel-pages" :aria-label="`${stepPage + 1} / ${stepPageCount}`">
@@ -488,7 +521,7 @@ watch(
                 type="button"
                 :aria-label="`${copy.stepLabel} ${page}`"
                 :aria-pressed="stepPage === page - 1"
-                @click="stepPage = page - 1"
+                @click="selectStepPage(page - 1)"
               ></button>
             </div>
             <span class="carousel-counter">{{ stepPage + 1 }} / {{ stepPageCount }}</span>
@@ -496,7 +529,7 @@ watch(
               class="carousel-arrow"
               type="button"
               :aria-label="copy.previousSlide"
-              @click="previousStepPage"
+              @click="manuallyChangeStepPage(-1)"
             >
               <span aria-hidden="true">←</span>
             </button>
@@ -504,7 +537,7 @@ watch(
               class="carousel-arrow"
               type="button"
               :aria-label="copy.nextSlide"
-              @click="nextStepPage"
+              @click="manuallyChangeStepPage(1)"
             >
               <span aria-hidden="true">→</span>
             </button>
@@ -607,7 +640,6 @@ watch(
               >
                 <figure v-for="item in slide" :key="item.number">
                   <img :src="item.image" :alt="copy.imageAlt[item.number]" loading="lazy" />
-                  <figcaption>{{ copy.imageAlt[item.number] }}</figcaption>
                 </figure>
               </div>
             </div>
@@ -625,7 +657,7 @@ watch(
                 type="button"
                 :aria-label="`${copy.slideLabel} ${page}`"
                 :aria-pressed="inspirationPage === page - 1"
-                @click="inspirationPage = page - 1"
+                @click="selectInspirationPage(page - 1)"
               ></button>
             </div>
             <span class="carousel-counter"
@@ -635,7 +667,7 @@ watch(
               class="carousel-arrow"
               type="button"
               :aria-label="copy.previousSlide"
-              @click="previousInspirationPage"
+              @click="manuallyChangeInspirationPage(-1)"
             >
               <span aria-hidden="true">←</span>
             </button>
@@ -643,7 +675,7 @@ watch(
               class="carousel-arrow"
               type="button"
               :aria-label="copy.nextSlide"
-              @click="nextInspirationPage"
+              @click="manuallyChangeInspirationPage(1)"
             >
               <span aria-hidden="true">→</span>
             </button>
