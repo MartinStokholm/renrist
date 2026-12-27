@@ -276,26 +276,32 @@ h3 {
   bottom: 0;
   left: 0;
   display: flex;
-  min-height: 70px;
+  min-height: 96px;
   align-items: center;
   justify-content: space-between;
   border-top: 1px solid #e5e6dc;
 }
 
-.hero-proof span {
-  display: inline-flex;
+.hero-proof .proof-item {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+  grid-template-columns: 42px minmax(0, 1fr);
   align-items: center;
-  gap: 12px;
+  gap: 14px;
   color: #4a5044;
-  font-size: 12px;
+  font-size: 18px;
   font-weight: 600;
 }
 
-.hero-proof i {
-  color: #81a950;
-  font-size: 9px;
-  font-style: normal;
-  font-weight: 700;
+.proof-icon {
+  width: 40px;
+  height: 40px;
+  color: #6f9e38;
+}
+
+.proof-copy {
+  line-height: 1.35;
 }
 
 .how-section {
@@ -421,30 +427,6 @@ h3 {
   transform: scale(1.035);
 }
 
-.step-number {
-  position: absolute;
-  top: 13px;
-  left: 14px;
-  display: grid;
-  width: 34px;
-  height: 34px;
-  place-items: center;
-  border-radius: 50%;
-  background: var(--paper);
-  color: var(--green-deep);
-  font-size: 11px;
-  font-weight: 700;
-}
-
-.instruction-card figcaption {
-  padding-top: 12px;
-  color: #5e6655;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.6px;
-  text-transform: uppercase;
-}
-
 .system-section {
   padding-block: 85px 80px;
   background: var(--soft-green);
@@ -554,13 +536,6 @@ h3 {
   font-weight: 600;
 }
 
-.parts-row figcaption span,
-.inspiration-slide figcaption span {
-  color: #719642;
-  font-size: 9px;
-  font-weight: 700;
-}
-
 .parts-note {
   display: flex;
   align-items: flex-start;
@@ -665,6 +640,8 @@ h3 {
 .order-prices {
   display: grid;
   gap: 8px;
+  height: 112px;
+  min-height: 112px;
   margin-top: 17px;
   padding-top: 14px;
   border-top: 1px solid #ecece5;
@@ -679,6 +656,13 @@ h3 {
   color: var(--muted);
   font-size: 11px;
   line-height: 1.5;
+}
+
+.order-prices .order-total {
+  padding-top: 8px;
+  border-top: 1px solid #ecece5;
+  color: var(--ink);
+  font-size: 12px;
 }
 
 .order-prices strong {
@@ -773,23 +757,18 @@ h3 {
 .order-options {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
   gap: 18px;
 }
 
 .order-card {
   display: flex;
+  height: 100%;
   min-width: 0;
   flex-direction: column;
   padding: 27px;
   border: 1px solid #e5e6dd;
   background: #fffefa;
-}
-
-.order-number {
-  margin-bottom: 16px;
-  color: #719642;
-  font-size: 10px;
-  font-weight: 700;
 }
 
 .order-card h3 {
@@ -801,10 +780,19 @@ h3 {
 
 .order-card > p {
   min-height: 42px;
-  margin-bottom: 24px;
+  margin-bottom: 16px;
   color: var(--muted);
   font-size: 12px;
   line-height: 1.7;
+}
+
+.order-card-image {
+  display: block;
+  width: 100%;
+  margin-bottom: 20px;
+  aspect-ratio: 4 / 3;
+  object-fit: contain;
+  background: #f4f3ed;
 }
 
 .quantity-field {
@@ -837,10 +825,50 @@ h3 {
   outline-offset: 2px;
 }
 
+.order-action {
+  margin-top: auto;
+  padding-top: 24px;
+}
+
 .order-button {
   width: 100%;
-  margin-top: 20px;
+  margin-top: 0;
   cursor: pointer;
+}
+
+.contact-question {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin-top: 24px;
+  padding: 22px 27px;
+  border: 1px solid #dfe5d6;
+  background: var(--soft-green);
+}
+
+.contact-question h3 {
+  margin-bottom: 5px;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.contact-question p {
+  margin-bottom: 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.button-outline {
+  flex: 0 0 auto;
+  border-color: #b7c8a4;
+  background: transparent;
+  color: var(--green-deep);
+}
+
+.button-outline:hover {
+  background: #e2ecd6;
 }
 
 .site-footer {
@@ -1009,15 +1037,23 @@ h3 {
   }
 
   .hero-proof {
-    min-height: 76px;
-    gap: 9px;
+    min-height: 96px;
+    gap: 5px;
   }
 
-  .hero-proof span {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 5px;
-    font-size: 9px;
+  .hero-proof .proof-item {
+    grid-template-columns: 28px minmax(0, 1fr);
+    gap: 8px;
+    font-size: 12px;
+  }
+
+  .proof-icon {
+    width: 27px;
+    height: 27px;
+  }
+
+  .proof-copy {
+    line-height: 1.2;
   }
 
   .how-section,
@@ -1074,10 +1110,6 @@ h3 {
   .inspiration-slide figcaption {
     gap: 3px;
     font-size: 8px;
-  }
-
-  .inspiration-slide figcaption span {
-    display: none;
   }
 
   .system-section {
@@ -1153,6 +1185,17 @@ h3 {
 
   .order-card {
     padding: 22px;
+  }
+
+  .contact-question {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 15px;
+    padding: 20px;
+  }
+
+  .button-outline {
+    width: 100%;
   }
 
   .inspiration-head {

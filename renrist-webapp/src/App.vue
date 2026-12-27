@@ -36,7 +36,7 @@ const copy = computed(() => {
         how: 'How it works',
         system: 'The system',
         sizes: 'Find your size',
-        contact: 'Contact',
+        contact: 'Order',
       },
       language: 'Dansk',
       eyebrow: 'A better way to roast',
@@ -60,7 +60,6 @@ const copy = computed(() => {
       systemIntro:
         'The complete system brings together a custom oven grid, two detachable trays and perforated baking sheets.',
       fullSetPriceDetail: 'Oven grid and two detachable trays',
-      paperPriceDetail: 'Price per pack',
       features: [
         'No roasting pan needed',
         'Detachable trays make cleanup easy',
@@ -82,12 +81,19 @@ const copy = computed(() => {
       contactEyebrow: 'Questions or ready to order?',
       contactTitle: 'Let’s get your RenRist ready.',
       contactIntro: 'Choose what you need and we’ll open a pre-filled email for you.',
+      questionTitle: 'Have a question?',
+      questionIntro: 'Send us an email and we’ll get back to you.',
+      askQuestion: 'Ask a question',
       refillTitle: 'More baking paper',
       refillIntro: 'Order perforated baking paper for your RenRist system.',
       systemOrderTitle: 'A complete system',
-      systemOrderIntro: 'Choose Model 1, 2 or 3 and how many packs of paper to include.',
+      systemOrderIntro: `Choose Model 1, 2 or 3 and any extra paper packs. The full set includes ${productPrices.includedPaperPacks} packs.`,
       modelSelectorLabel: 'Choose a model',
       paperPacksLabel: 'Number of paper packs',
+      systemExtraPacksLabel: 'Additional paper packs',
+      paperPackUnit: 'packs',
+      includedWord: 'included',
+      totalLabel: 'Total',
       orderPaper: 'Order baking paper',
       orderSystem: 'Order system',
       imageAlt: [
@@ -137,7 +143,6 @@ const copy = computed(() => {
     systemIntro:
       'Det komplette system samler en specialrist, to aftagelige bakker og perforerede bageark.',
     fullSetPriceDetail: 'Ovnrist og to aftagelige bakker',
-    paperPriceDetail: 'Pris pr. pakke',
     features: [
       'Stegning uden bradepande',
       'Aftagelige bakker gør rengøringen nem',
@@ -157,14 +162,21 @@ const copy = computed(() => {
     inspirationTitle: 'Inspiration til aftensmaden.',
     inspirationText: 'Steg, gør sprød og del noget lækkert.',
     contactEyebrow: 'Spørgsmål eller klar til at bestille?',
-    contactTitle: 'Få din RenRist på vej.',
+    contactTitle: 'Klar til RenRist?',
     contactIntro: 'Vælg det, du mangler, så kan du bestille via e-mail.',
+    questionTitle: 'Har du et spørgsmål?',
+    questionIntro: 'Send os en e-mail, så vender vi tilbage til dig.',
+    askQuestion: 'Stil et spørgsmål',
     refillTitle: 'Flere bageark',
     refillIntro: 'Bestil perforerede bageark til dit RenRist-system.',
     systemOrderTitle: 'Et komplet stegesystem',
-    systemOrderIntro: 'Vælg Model 1, 2 eller 3, og angiv antal pakker bageark.',
+    systemOrderIntro: `Vælg Model 1, 2 eller 3 og eventuelle ekstra pakker bageark. Sættet indeholder ${productPrices.includedPaperPacks} pakker.`,
     modelSelectorLabel: 'Vælg model',
     paperPacksLabel: 'Antal pakker bageark',
+    systemExtraPacksLabel: 'Ekstra pakker bageark',
+    paperPackUnit: 'pakker',
+    includedWord: 'inkluderet',
+    totalLabel: 'I alt',
     orderPaper: 'Bestil bageark',
     orderSystem: 'Bestil stegesystem',
     imageAlt: [
@@ -187,7 +199,7 @@ const copy = computed(() => {
 
 const sizes = [
   {
-    number: '01',
+    number: '1',
     dimensions: '465 × 360 mm',
     range: '468–460 × 360–380 mm',
     brands:
@@ -196,14 +208,14 @@ const sizes = [
       'Blomberg · Electrolux · Samsung · Silverline · Husqvarna · Zanussi · Siemens · Gram (new model) · Bosch · AEG · Witt · Voss · Sharp · Beko · De Dietrich',
   },
   {
-    number: '02',
+    number: '2',
     dimensions: '454 × 360 mm',
     range: '460–446 × 360–380 mm',
     brands: 'Siemens combiovn · Scandomestic · Bauknecht · Gorenje · Asko · Miele · Point',
     brandsEn: 'Siemens combi oven · Scandomestic · Bauknecht · Gorenje · Asko · Miele · Point',
   },
   {
-    number: '03',
+    number: '3',
     dimensions: '428 × 360 mm',
     range: '435–425 × 360–380 mm',
     brands: 'Gram · Point · Øvrige modeller',
@@ -211,7 +223,7 @@ const sizes = [
   },
 ]
 
-const selectedModelNumber = ref('01')
+const selectedModelNumber = ref('1')
 const stepsImages = [
   stepOne,
   stepTwo,
@@ -269,12 +281,26 @@ const previousInspirationPage = () => {
 }
 
 const refillPackCount = ref(1)
-const systemPaperPackCount = ref(1)
+const systemExtraPackCount = ref(0)
 const orderEmail = 'esl@renrist.dk'
+const refillOrderTotal = computed(() => refillPackCount.value * productPrices.bakingPaperPack)
+const systemExtraPackTotal = computed(
+  () => systemExtraPackCount.value * productPrices.bakingPaperPack,
+)
+const systemOrderTotal = computed(() => productPrices.fullSet + systemExtraPackTotal.value)
+const questionEmailHref = computed(() => {
+  const isEnglish = locale.value === 'en'
+  const subject = isEnglish ? 'Question about RenRist' : 'Spørgsmål om RenRist'
+  const body = isEnglish
+    ? 'Hello RenRist,\n\nI have a question:\n\n\nKind regards,\n'
+    : 'Hej RenRist,\n\nJeg har et spørgsmål:\n\n\nVenlig hilsen,\n'
+
+  return `mailto:${orderEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
+})
 
 const sendOrderEmail = (orderType: 'refill' | 'system') => {
   const isEnglish = locale.value === 'en'
-  const quantity = orderType === 'refill' ? refillPackCount.value : systemPaperPackCount.value
+  const quantity = refillPackCount.value
   const modelNumber = Number(selectedModelNumber.value)
   const subject =
     orderType === 'refill'
@@ -287,11 +313,26 @@ const sendOrderEmail = (orderType: 'refill' | 'system') => {
   const orderLines =
     orderType === 'refill'
       ? isEnglish
-        ? `${quantity} pack(s) of perforated baking paper`
-        : `${quantity} pakke(r) perforerede bageark`
-      : isEnglish
-        ? `1 RenRist Model ${modelNumber} system\n${quantity} pack(s) of perforated baking paper`
-        : `1 RenRist Model ${modelNumber}-system\n${quantity} pakke(r) perforerede bageark`
+        ? `${quantity} pack(s) of perforated baking paper — ${refillOrderTotal.value} ${productPrices.currency}`
+        : `${quantity} pakker perforerede bageark — ${refillOrderTotal.value} ${productPrices.currency}`
+      : [
+          isEnglish
+            ? `1 RenRist Model ${modelNumber} system — ${productPrices.fullSet} ${productPrices.currency}`
+            : `1 RenRist Model ${modelNumber}-system — ${productPrices.fullSet} ${productPrices.currency}`,
+          isEnglish
+            ? `${productPrices.includedPaperPacks} packs included`
+            : `${productPrices.includedPaperPacks} pakker bageark inkluderet`,
+          ...(systemExtraPackCount.value > 0
+            ? [
+                isEnglish
+                  ? `${systemExtraPackCount.value} extra pack(s) — ${systemExtraPackTotal.value} ${productPrices.currency}`
+                  : `${systemExtraPackCount.value} ekstra pakker — ${systemExtraPackTotal.value} ${productPrices.currency}`,
+              ]
+            : []),
+          isEnglish
+            ? `Total: ${systemOrderTotal.value} ${productPrices.currency}`
+            : `I alt: ${systemOrderTotal.value} ${productPrices.currency}`,
+        ].join('\n')
   const greeting = isEnglish ? 'Hello RenRist,' : 'Hej RenRist,'
   const closing = isEnglish ? 'Kind regards,' : 'Venlig hilsen,'
   const body = `${greeting}\n\n${isEnglish ? 'I would like to order:' : 'Jeg vil gerne bestille:'}\n${orderLines}\n\n${closing}\n`
@@ -386,9 +427,34 @@ watch(
           class="hero-proof"
           :aria-label="locale === 'da' ? 'Fordele ved RenRist' : 'RenRist benefits'"
         >
-          <span v-for="(item, index) in copy.proof" :key="item">
-            <i aria-hidden="true">{{ ['01', '02', '03'][index] }}</i
-            >{{ item }}
+          <span v-for="(item, index) in copy.proof" :key="item" class="proof-item">
+            <svg
+              class="proof-icon"
+              viewBox="0 0 28 28"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <template v-if="index === 0">
+                <path d="M5 10h14v9H5z" />
+                <path d="M19 13h3v3h-3" />
+                <path d="m4 24 20-20" />
+              </template>
+              <template v-else-if="index === 1">
+                <path d="M7 16a5 5 0 0 0 10 0c0-3-5-9-5-9s-5 6-5 9Z" />
+                <path d="m22 5 .8 2.2L25 8l-2.2.8L22 11l-.8-2.2L19 8l2.2-.8Z" />
+                <path d="M4 23h12" />
+              </template>
+              <template v-else>
+                <path d="M5 18h18l-2 5H7z" />
+                <path d="M9 14c-2-2 2-3 0-5M14 14c-2-2 2-3 0-5M19 14c-2-2 2-3 0-5" />
+                <path d="m24 4 .7 2L27 7l-2.3.8L24 10l-.7-2.2L21 7l2.3-.9Z" />
+              </template>
+            </svg>
+            <span class="proof-copy">{{ item }}</span>
           </span>
         </div>
       </section>
@@ -408,10 +474,8 @@ watch(
           <div class="instruction-track" aria-live="off">
             <figure v-for="step in visibleSteps" :key="step.number" class="instruction-card">
               <div class="instruction-image-wrap">
-                <img :src="step.image" :alt="`${copy.stepLabel} ${step.number}`" loading="lazy" />
-                <span class="step-number">0{{ step.number }}</span>
+                <img :src="step.image" :alt="copy.carouselLabel" loading="lazy" />
               </div>
-              <figcaption>{{ copy.stepLabel }} 0{{ step.number }}</figcaption>
             </figure>
           </div>
           <div class="carousel-controls">
@@ -471,11 +535,11 @@ watch(
         <div class="parts-row section-wrap">
           <figure>
             <img :src="trayImage" :alt="copy.parts[1]" loading="lazy" />
-            <figcaption><span>01</span>{{ copy.parts[1] }}</figcaption>
+            <figcaption>{{ copy.parts[1] }}</figcaption>
           </figure>
           <figure>
             <img :src="paperImage" :alt="copy.parts[2]" loading="lazy" />
-            <figcaption><span>02</span>{{ copy.parts[2] }}</figcaption>
+            <figcaption>{{ copy.parts[2] }}</figcaption>
           </figure>
           <div class="parts-note">
             <span class="note-sparkle" aria-hidden="true">✳</span>
@@ -543,10 +607,7 @@ watch(
               >
                 <figure v-for="item in slide" :key="item.number">
                   <img :src="item.image" :alt="copy.imageAlt[item.number]" loading="lazy" />
-                  <figcaption>
-                    <span>0{{ item.number + 1 }}</span>
-                    {{ copy.imageAlt[item.number] }}
-                  </figcaption>
+                  <figcaption>{{ copy.imageAlt[item.number] }}</figcaption>
                 </figure>
               </div>
             </div>
@@ -599,9 +660,9 @@ watch(
           </div>
           <div class="order-options">
             <form class="order-card" @submit.prevent="sendOrderEmail('refill')">
-              <span class="order-number">01</span>
               <h3>{{ copy.refillTitle }}</h3>
               <p>{{ copy.refillIntro }}</p>
+              <img class="order-card-image" :src="paperImage" :alt="copy.parts[2]" loading="lazy" />
               <label class="quantity-field">
                 <span>{{ copy.paperPacksLabel }}</span>
                 <input
@@ -613,53 +674,86 @@ watch(
                   required
                 />
               </label>
-              <button class="button button-primary order-button" type="submit">
-                {{ copy.orderPaper }} <span aria-hidden="true">↗</span>
-              </button>
+              <div class="order-action">
+                <button class="button button-primary order-button" type="submit">
+                  {{ copy.orderPaper }} <span aria-hidden="true">↗</span>
+                </button>
+              </div>
               <div class="order-prices">
                 <p>
-                  <span>{{ copy.paperPriceDetail }}</span>
-                  <strong>{{ productPrices.bakingPaperPack }} {{ productPrices.currency }}</strong>
+                  <span>
+                    {{ refillPackCount }} {{ copy.paperPackUnit }} ×
+                    {{ productPrices.bakingPaperPack }} {{ productPrices.currency }}
+                  </span>
+                  <strong>
+                    {{ copy.totalLabel }}: {{ refillOrderTotal }} {{ productPrices.currency }}
+                  </strong>
                 </p>
               </div>
             </form>
             <form class="order-card" @submit.prevent="sendOrderEmail('system')">
-              <span class="order-number">02</span>
               <h3>{{ copy.systemOrderTitle }}</h3>
               <p>{{ copy.systemOrderIntro }}</p>
+              <img
+                class="order-card-image"
+                :src="systemImage"
+                :alt="copy.parts[0]"
+                loading="lazy"
+              />
               <label class="quantity-field">
                 <span>{{ copy.modelSelectorLabel }}</span>
                 <select v-model="selectedModelNumber" name="model-number" required>
                   <option v-for="size in sizes" :key="size.number" :value="size.number">
-                    {{ copy.sizeLabel }} {{ size.number.slice(1) }} ({{ size.dimensions }})
+                    {{ copy.sizeLabel }} {{ size.number }} ({{ size.dimensions }})
                   </option>
                 </select>
               </label>
               <label class="quantity-field">
-                <span>{{ copy.paperPacksLabel }}</span>
+                <span>{{ copy.systemExtraPacksLabel }}</span>
                 <input
-                  v-model.number="systemPaperPackCount"
-                  name="system-paper-packs"
+                  v-model.number="systemExtraPackCount"
+                  name="system-extra-packs"
                   type="number"
-                  min="1"
+                  min="0"
                   step="1"
                   required
                 />
               </label>
-              <button class="button button-primary order-button" type="submit">
-                {{ copy.orderSystem }} <span aria-hidden="true">↗</span>
-              </button>
+              <div class="order-action">
+                <button class="button button-primary order-button" type="submit">
+                  {{ copy.orderSystem }} <span aria-hidden="true">↗</span>
+                </button>
+              </div>
               <div class="order-prices">
                 <p>
-                  <span>{{ copy.fullSetPriceDetail }}</span>
+                  <span>
+                    {{ copy.fullSetPriceDetail }} + {{ productPrices.includedPaperPacks }}
+                    {{ copy.paperPackUnit }} {{ copy.includedWord }}
+                  </span>
                   <strong>{{ productPrices.fullSet }} {{ productPrices.currency }}</strong>
                 </p>
                 <p>
-                  <span>{{ copy.paperPriceDetail }}</span>
-                  <strong>{{ productPrices.bakingPaperPack }} {{ productPrices.currency }}</strong>
+                  <span>
+                    {{ systemExtraPackCount }} × {{ productPrices.bakingPaperPack }}
+                    {{ productPrices.currency }}
+                  </span>
+                  <strong>{{ systemExtraPackTotal }} {{ productPrices.currency }}</strong>
+                </p>
+                <p class="order-total">
+                  <span>{{ copy.totalLabel }}</span>
+                  <strong>{{ systemOrderTotal }} {{ productPrices.currency }}</strong>
                 </p>
               </div>
             </form>
+          </div>
+          <div class="contact-question">
+            <div>
+              <h3>{{ copy.questionTitle }}</h3>
+              <p>{{ copy.questionIntro }}</p>
+            </div>
+            <a class="button button-outline" :href="questionEmailHref">
+              {{ copy.askQuestion }} <span aria-hidden="true">↗</span>
+            </a>
           </div>
         </div>
       </section>
