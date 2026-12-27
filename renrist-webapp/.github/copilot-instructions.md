@@ -7,7 +7,12 @@ You are assisting in migrating a static product landing page (`renrist.dk` — a
 ## Core Principles
 
 1. **Modern Vue Stack:** Use **Vue 3** with `<script setup lang="ts">`, Composition API, and Single File Components (SFCs). Use reactive primitives (`ref`, `computed`) and strict TypeScript types (`defineProps<{ ... }>`, `defineEmits<{ ... }>`).
-2. **Styling & Design:** Use modern utility-first CSS (Tailwind CSS) or clean, scoped CSS variables. Keep the layout mobile-responsive, minimalist, and e-commerce ready.
+2. **Styling & UI Components:**
+   - Use **Tailwind CSS v4** (`@import "tailwindcss";` via `@tailwindcss/vite`) and clean, scoped CSS variables where needed.
+   - Use **shadcn-vue** components (`@/components/ui/...`) with `lucide-vue-next` for icons. Check `src/components/ui/` before creating custom UI primitives.
+   - Do not edit `shadcn-vue` primitives directly for one-off page styling; pass classes via `class` / `cn()` (`@/lib/utils`) or wrap in a component under `src/components/`.
+   - Prefer semantic theme tokens (`bg-background`, `text-foreground`, `text-muted-foreground`, `border`, `bg-primary`) over hardcoded hex/RGB colors.
+   - Keep the layout mobile-responsive, minimalist, and e-commerce ready.
 3. **Zero Prose Comments:**
    - Do **not** write conversational or descriptive prose inside code comments (e.g., avoid `// This function handles the mobile menu toggle state`).
    - Only use brief technical JSDoc where strictly necessary for complex utilities or exported types.
@@ -17,7 +22,7 @@ You are assisting in migrating a static product landing page (`renrist.dk` — a
 ## Deployment (GitHub Pages)
 
 - The app builds to a static bundle and is hosted on **GitHub Pages** (potentially under a repository subpath).
-- Configure Vite's `base` appropriately (relative or repo-based) and reference media via ES imports or `import.meta.env.BASE_URL` rather than hardcoded root paths (`/assets/...`).
+- Configure Vite's `base` appropriately and reference media via ES imports or `import.meta.env.BASE_URL` rather than hardcoded root paths (`/assets/...`).
 - Do not add server-side endpoints, SSR assumptions, or secret-dependent runtime logic.
 - If routing is added later, prefer hash history unless a SPA fallback is configured.
 
@@ -35,6 +40,8 @@ You are assisting in migrating a static product landing page (`renrist.dk` — a
 
 - Options API (`export default { data() { ... } }`).
 - Legacy lifecycle hooks (`mounted()`, etc. — use `onMounted`).
+- Tailwind v3 directives (`@tailwind base;`) or `tailwind.config.js` assumptions.
+- React `shadcn/ui` imports, JSX syntax, or `lucide-react` (use Vue SFCs and `lucide-vue-next`).
 - Hardcoded `/...` root asset paths that break on GitHub Pages subpaths.
 - Verbose comments explaining standard logic.
 - Mock test suites or testing configuration files.
