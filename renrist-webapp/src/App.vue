@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+import { Bacon, PartyPopper, Ruler, SquareOff } from '@lucide/vue'
 import { productPrices } from './data/product-prices'
+import { getLandingCopy, type Locale, type OrderType } from './data/page-content'
+import { productSizes } from './data/product-sizes'
 import brandLogo from '../assets/brand_logo.JPG?url'
 import footerBrandLogo from '../assets/brand_logo_transparent_background.png?url'
 import heroImage from '../assets/product/full_set_with_paper.jpg'
@@ -27,225 +30,9 @@ import stepEight from '../assets/product/usage/carousel_8.jpg'
 import demonstrationVideo from '../assets/product/usage/product_demonstration.mp4?url'
 
 const systemImage = heroImage
-const locale = ref<'da' | 'en'>('da')
-
-const copy = computed(() => {
-  if (locale.value === 'en') {
-    return {
-      nav: {
-        how: 'How it works',
-        system: 'The system',
-        sizes: 'Find your size',
-        contact: 'Order',
-      },
-      language: 'Dansk',
-      eyebrow: 'A better way to roast',
-      title: 'Crispy roast.<br>Less cleanup.',
-      intro:
-        'Meet RenRist: a simple oven-roasting system that lets hot air do its thing, while excess fat runs off.',
-      primaryCta: 'Find your oven size',
-      secondaryCta: 'See how it works',
-      proof: ['No roasting pan', 'Easy to clean', 'Crispier results'],
-      howEyebrow: 'A little easier, every time',
-      howTitle: 'Set it up. Roast. Enjoy.',
-      howIntro: 'Three simple pieces make a smarter setup for the oven you already have.',
-      stepLabel: 'Step',
-      carouselLabel: 'RenRist setup instructions',
-      stepCaptions: [
-        'Position the rack on the two collection trays and click it into place.',
-        'Slide the trays toward the rack frame and click them into place.',
-        'Take the baking paper from the box and separate one sheet.',
-        'Place the outer fold of the paper over the outer wire and hold it in place.',
-        'Keep it in place, lift and pull the sheet over to the other side, then lower it into position.',
-        'Press in the corners and the system is ready to use. Remove the paper after roasting.',
-        'When cool, remove the trays by pushing horizontally against the two clips.',
-        'Pull out one of the retaining wires and lift the rack free from the trays.',
-      ],
-      inspirationCarouselLabel: 'RenRist food inspiration',
-      slideLabel: 'Slide',
-      previousSlide: 'Previous photos',
-      nextSlide: 'Next photos',
-      systemEyebrow: 'Meet your new oven favourite',
-      systemTitle: 'Everything has its place.',
-      systemIntro:
-        'The complete system brings together a custom oven grid, two detachable trays and perforated baking sheets.',
-      fullSetPriceDetail: 'Oven grid and two detachable trays',
-      features: [
-        'No roasting pan needed',
-        'Detachable trays make cleanup easy',
-        'Excess fat drains away from the meat',
-        'Use less water and skip soapy roasting-pan cleanup',
-        'A deliciously crisp result, the simple way',
-      ],
-      parts: ['The complete set', 'Two easy-lift trays', 'Perforated sheets'],
-      sizesEyebrow: 'Made to fit your oven',
-      sizesTitle: 'Find your RenRist size.',
-      sizesIntro: 'Measure the width of your oven rack and match it to the dimensions below.',
-      sizeLabel: 'Model',
-      fits: 'Fits oven racks',
-      compatible: 'Popular compatible brands',
-      sizeCta: 'Not sure which fits? Measure your rack before choosing.',
-      inspirationEyebrow: 'Good things are roasting',
-      inspirationTitle: 'A little inspiration for dinner.',
-      inspirationText: 'Roast, crisp and share something delicious.',
-      contactEyebrow: 'Questions or ready to order?',
-      contactTitle: 'Let’s get your RenRist ready.',
-      contactIntro: 'Choose what you need and we’ll open a pre-filled email for you.',
-      questionTitle: 'Have a question?',
-      questionIntro: 'Send us an email and we’ll get back to you.',
-      askQuestion: 'Ask a question',
-      refillTitle: 'More baking paper',
-      refillIntro: 'Order perforated baking paper for your RenRist system.',
-      systemOrderTitle: 'A complete system',
-      systemOrderIntro: `Choose Model 1, 2 or 3 and any extra paper packs. The full set includes ${productPrices.includedPaperPacks} packs.`,
-      modelSelectorLabel: 'Choose a model',
-      paperPacksLabel: 'Number of paper packs',
-      systemExtraPacksLabel: 'Additional paper packs',
-      paperPackUnit: 'packs',
-      includedWord: 'included',
-      totalLabel: 'Total',
-      orderPaper: 'Order baking paper',
-      orderSystem: 'Order system',
-      imageAlt: [
-        'Crispy bacon',
-        'Beef patties with onion',
-        'Roast chicken',
-        'Oven-roasted chicken',
-        'Roasted chicken thighs',
-        'Close-up of roasted chicken thighs',
-        'Roasted vegetables and potatoes',
-        'Marinated pork',
-        'Pork roast',
-        'Sliced roast pork',
-      ],
-      footerLine: 'Roast, crisp, enjoy.',
-      footerNote: 'A smarter way to roast at home.',
-      shop: 'Explore the system',
-    }
-  }
-
-  return {
-    nav: {
-      how: 'Sådan virker det',
-      system: 'Systemet',
-      sizes: 'Find din størrelse',
-      contact: 'Bestil',
-    },
-    language: 'English',
-    eyebrow: 'En bedre måde at stege på',
-    title: 'Sprødt resultat.<br>Nemmere rengøring.',
-    intro:
-      'Mød RenRist: et enkelt stegesystem til ovnen, hvor varmen gør arbejdet, og overskydende fedt løber fra.',
-    primaryCta: 'Find din ovnstørrelse',
-    secondaryCta: 'Se hvordan det virker',
-    proof: ['Ingen bradepande', 'Nem rengøring', 'Ekstra sprødt resultat'],
-    howEyebrow: 'Lidt nemmere – hver gang',
-    howTitle: 'Nemt at bruge',
-    howIntro: 'Tre enkle dele giver en smartere løsning til den ovn, du allerede har.',
-    stepLabel: 'Trin',
-    carouselLabel: 'Billeder af RenRist-opsætningen',
-    stepCaptions: [
-      'Placer og klik risten ned på de to opsamlingsbakker for at montere dem fast',
-      'Skub og træk bakkerne i retning af rammen på risten og klik dem på',
-      'Træk stegepapiret ud af æsken og frigør et ark',
-      'Placer den yderste papir fold ned på den yderste tråd og hold fast',
-      'Fasthold - løft og træk arket over til den anden side og sænk arket ned på plads',
-      'Prik hjørnerne ind og systemet er klar til brug. Efter endt stegning fjernes papiret',
-      'Bakkerne aftages i KOLD tilstand ved at skubbe vandret ind på de to ”klips”',
-      'Træk ud i den ene fangtråd og risten kan nu løftes fri af bakkerne',
-    ],
-    inspirationCarouselLabel: 'Madlavningsinspiration fra RenRist',
-    slideLabel: 'Visning',
-    previousSlide: 'Forrige billeder',
-    nextSlide: 'Næste billeder',
-    systemEyebrow: 'Din nye ovnfavorit',
-    systemTitle: 'Et system til det hele',
-    systemIntro:
-      'Det komplette system består af en stilren ovnrist, to aftagelige bakker og perforerede bageark.',
-    fullSetPriceDetail: 'Ovnrist og to aftagelige bakker',
-    features: [
-      'Stegning uden bradepande',
-      'Aftagelige bakker gør rengøringen nem',
-      'Overskydende fedt ledes væk fra kødet',
-      'Brug mindre vand og slip for sæberester fra bradepanden',
-      'Et lækkert, sprødt resultat på den enkle måde',
-    ],
-    parts: [
-      'Det komplette sæt',
-      'To aftagelige bakker, nemme at rengøre i opvaskemaskine',
-      'Perforerede bageark',
-    ],
-    sizesEyebrow: 'Passer til din ovn',
-    sizesTitle: 'Find din RenRist-størrelse.',
-    sizesIntro: 'Mål bredden på din ovnrist, og find målene herunder.',
-    sizeLabel: 'Model',
-    fits: 'Passer til ovnrist',
-    compatible: 'Eksempler på mærker',
-    sizeCta: 'I tvivl om størrelsen? Mål ovnristen, før du vælger.',
-    inspirationEyebrow: 'Der er noget godt i ovnen',
-    inspirationTitle: 'Inspiration til aftensmaden.',
-    inspirationText: 'Uendelige muligheder',
-    contactEyebrow: 'Spørgsmål eller klar til at bestille?',
-    contactTitle: 'Klar til RenRist?',
-    contactIntro: 'Vælg det, du mangler, så kan du bestille via e-mail.',
-    questionTitle: 'Har du et spørgsmål?',
-    questionIntro: 'Send os en e-mail, så vender vi tilbage til dig.',
-    askQuestion: 'Stil et spørgsmål',
-    refillTitle: 'Flere bageark',
-    refillIntro: 'Bestil perforerede bageark til dit RenRist-system.',
-    systemOrderTitle: 'Et komplet stegesystem',
-    systemOrderIntro: `Vælg Model 1, 2 eller 3 og eventuelle ekstra pakker bageark. Sættet indeholder ${productPrices.includedPaperPacks} pakker.`,
-    modelSelectorLabel: 'Vælg model',
-    paperPacksLabel: 'Antal pakker bageark',
-    systemExtraPacksLabel: 'Ekstra pakker bageark',
-    paperPackUnit: 'pakker',
-    includedWord: 'inkluderet',
-    totalLabel: 'I alt',
-    orderPaper: 'Bestil bageark',
-    orderSystem: 'Bestil stegesystem',
-    imageAlt: [
-      'Sprød bacon',
-      'Oksekødsbøffer med løg',
-      'Ovnstegt kylling',
-      'Kylling fra ovnen',
-      'Ovnstegte kyllingelår',
-      'Tæt på ovnstegte kyllingelår',
-      'Ovnstegte grøntsager og kartofler',
-      'Marineret svinekød',
-      'Flæskesteg',
-      'Skiver af flæskesteg',
-    ],
-    footerLine: 'Steg, super, sprødt.',
-    footerNote: 'En smartere måde at stege på derhjemme.',
-    shop: 'Se stegesystemet',
-  }
-})
-
-const sizes = [
-  {
-    number: '1',
-    dimensions: '465 × 360 mm',
-    range: '468–460 × 360–380 mm',
-    brands:
-      'Blomberg · Electrolux · Samsung · Silverline · Husqvarna · Zanussi · Siemens · Gram (ny model) · Bosch · AEG · Witt · Voss · Sharp · Beko · De Dietrich',
-    brandsEn:
-      'Blomberg · Electrolux · Samsung · Silverline · Husqvarna · Zanussi · Siemens · Gram (new model) · Bosch · AEG · Witt · Voss · Sharp · Beko · De Dietrich',
-  },
-  {
-    number: '2',
-    dimensions: '454 × 360 mm',
-    range: '460–446 × 360–380 mm',
-    brands: 'Siemens combiovn · Scandomestic · Bauknecht · Gorenje · Asko · Miele · Point',
-    brandsEn: 'Siemens combi oven · Scandomestic · Bauknecht · Gorenje · Asko · Miele · Point',
-  },
-  {
-    number: '3',
-    dimensions: '428 × 360 mm',
-    range: '435–425 × 360–380 mm',
-    brands: 'Gram · Point · Øvrige modeller',
-    brandsEn: 'Gram · Point · Other models',
-  },
-]
+const locale = ref<Locale>('da')
+const copy = computed(() => getLandingCopy(locale.value, productPrices.includedPaperPacks))
+const sizes = productSizes
 
 const selectedModelNumber = ref('1')
 const stepsImages = [stepOne, stepTwo, stepThree, stepFour, stepFive, stepSix, stepSeven, stepEight]
@@ -263,6 +50,8 @@ const inspirationImages = [
 ]
 const stepPage = ref(0)
 const stepPageCount = computed(() => stepsImages.length)
+const stepTransitionDirection = ref<'forward' | 'backward'>('forward')
+const stepTransitionName = computed(() => `instruction-${stepTransitionDirection.value}`)
 const inspirationPage = ref(0)
 const inspirationPageCount = computed(() => Math.ceil(inspirationImages.length / 3))
 const inspirationSlides = computed(() =>
@@ -275,10 +64,12 @@ const inspirationSlides = computed(() =>
 )
 
 const nextStepPage = () => {
+  stepTransitionDirection.value = 'forward'
   stepPage.value = (stepPage.value + 1) % stepPageCount.value
 }
 
 const previousStepPage = () => {
+  stepTransitionDirection.value = 'backward'
   stepPage.value = (stepPage.value - 1 + stepPageCount.value) % stepPageCount.value
 }
 
@@ -300,53 +91,41 @@ const systemExtraPackTotal = computed(
 )
 const systemOrderTotal = computed(() => productPrices.fullSet + systemExtraPackTotal.value)
 const questionEmailHref = computed(() => {
-  const isEnglish = locale.value === 'en'
-  const subject = isEnglish ? 'Question about RenRist' : 'Spørgsmål om RenRist'
-  const body = isEnglish
-    ? 'Hello RenRist,\n\nI have a question:\n\n\nKind regards,\n'
-    : 'Hej RenRist,\n\nJeg har et spørgsmål:\n\n\nVenlig hilsen,\n'
+  const { questionSubject, questionBody } = copy.value.email
 
-  return `mailto:${orderEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
+  return `mailto:${orderEmail}?subject=${encodeURIComponent(questionSubject)}&body=${encodeURIComponent(questionBody)}`
 })
 
-const sendOrderEmail = (orderType: 'refill' | 'system') => {
-  const isEnglish = locale.value === 'en'
+const sendOrderEmail = (orderType: OrderType) => {
+  const emailCopy = copy.value.email
   const quantity = refillPackCount.value
   const modelNumber = Number(selectedModelNumber.value)
   const subject =
-    orderType === 'refill'
-      ? isEnglish
-        ? 'Order of more baking paper'
-        : 'Bestilling af flere bageark'
-      : isEnglish
-        ? `Order of a RenRist Model ${modelNumber} system`
-        : `Bestilling af et RenRist Model ${modelNumber}-system`
+    orderType === 'refill' ? emailCopy.refillSubject : emailCopy.systemSubject(modelNumber)
   const orderLines =
     orderType === 'refill'
-      ? isEnglish
-        ? `${quantity} pack(s) of perforated baking paper — ${refillOrderTotal.value} ${productPrices.currency}`
-        : `${quantity} pakker perforerede bageark — ${refillOrderTotal.value} ${productPrices.currency}`
+      ? emailCopy.refillOrderLine(quantity, refillOrderTotal.value, productPrices.currency)
       : [
-          isEnglish
-            ? `1 RenRist Model ${modelNumber} system — ${productPrices.fullSet} ${productPrices.currency}`
-            : `1 RenRist Model ${modelNumber}-system — ${productPrices.fullSet} ${productPrices.currency}`,
-          isEnglish
-            ? `${productPrices.includedPaperPacks} packs included`
-            : `${productPrices.includedPaperPacks} pakker bageark inkluderet`,
+          emailCopy.systemOrderLine(modelNumber, productPrices.fullSet, productPrices.currency),
+          emailCopy.includedPacksLine(productPrices.includedPaperPacks),
           ...(systemExtraPackCount.value > 0
             ? [
-                isEnglish
-                  ? `${systemExtraPackCount.value} extra pack(s) — ${systemExtraPackTotal.value} ${productPrices.currency}`
-                  : `${systemExtraPackCount.value} ekstra pakker — ${systemExtraPackTotal.value} ${productPrices.currency}`,
+                emailCopy.extraPacksLine(
+                  systemExtraPackCount.value,
+                  systemExtraPackTotal.value,
+                  productPrices.currency,
+                ),
               ]
             : []),
-          isEnglish
-            ? `Total: ${systemOrderTotal.value} ${productPrices.currency}`
-            : `I alt: ${systemOrderTotal.value} ${productPrices.currency}`,
         ].join('\n')
-  const greeting = isEnglish ? 'Hello RenRist,' : 'Hej RenRist,'
-  const closing = isEnglish ? 'Kind regards,' : 'Venlig hilsen,'
-  const body = `${greeting}\n\n${isEnglish ? 'I would like to order:' : 'Jeg vil gerne bestille:'}\n${orderLines}\n\n${closing}\n`
+  const body =
+    orderType === 'refill'
+      ? emailCopy.orderBody(orderLines)
+      : emailCopy.orderBody(
+          [orderLines, emailCopy.totalLine(systemOrderTotal.value, productPrices.currency)].join(
+            '\n',
+          ),
+        )
 
   window.location.href = `mailto:${orderEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
 }
@@ -369,6 +148,7 @@ const restartInspirationCarouselTimer = () => {
 }
 
 const selectStepPage = (page: number) => {
+  stepTransitionDirection.value = page >= stepPage.value ? 'forward' : 'backward'
   stepPage.value = page
   restartStepCarouselTimer()
 }
@@ -406,8 +186,7 @@ watch(
   locale,
   (language) => {
     document.documentElement.lang = language
-    document.title =
-      language === 'da' ? 'RenRist — Steg, super, sprødt' : 'RenRist — Roast, crisp, enjoy'
+    document.title = copy.value.documentTitle
   },
   { immediate: true },
 )
@@ -416,10 +195,10 @@ watch(
 <template>
   <div class="site-shell">
     <header class="site-header">
-      <a class="wordmark" href="#" :aria-label="locale === 'da' ? 'RenRist hjem' : 'RenRist home'">
+      <a class="wordmark" href="#" :aria-label="copy.homeLabel">
         <img class="brand-logo" :src="brandLogo" alt="" />
       </a>
-      <nav class="main-nav" :aria-label="locale === 'da' ? 'Hovedmenu' : 'Main navigation'">
+      <nav class="main-nav" :aria-label="copy.navigationLabel">
         <a href="#how-it-works">{{ copy.nav.how }}</a>
         <a href="#the-system">{{ copy.nav.system }}</a>
         <a href="#sizes">{{ copy.nav.sizes }}</a>
@@ -428,7 +207,7 @@ watch(
       <button
         class="language-toggle"
         type="button"
-        :aria-label="locale === 'da' ? 'Switch language to English' : 'Skift sprog til dansk'"
+        :aria-label="copy.languageToggleLabel"
         @click="locale = locale === 'da' ? 'en' : 'da'"
       >
         <span class="language-dot" aria-hidden="true"></span>
@@ -444,7 +223,8 @@ watch(
           <p class="hero-intro">{{ copy.intro }}</p>
           <div class="hero-actions">
             <a class="button button-primary" href="#sizes">
-              {{ copy.primaryCta }} <span aria-hidden="true">↗</span>
+              {{ copy.primaryCta }}
+              <Ruler class="button-icon" aria-hidden="true" />
             </a>
             <a class="text-link" href="#how-it-works">{{ copy.secondaryCta }} <span>↓</span></a>
           </div>
@@ -460,45 +240,17 @@ watch(
             controls
             playsinline
             preload="auto"
-            :aria-label="
-              locale === 'da' ? 'Video om RenRist stegesystem' : 'RenRist roasting system video'
-            "
+            :aria-label="copy.videoLabel"
           >
             <source :src="demonstrationVideo" type="video/mp4" />
           </video>
         </div>
 
-        <div
-          class="hero-proof"
-          :aria-label="locale === 'da' ? 'Fordele ved RenRist' : 'RenRist benefits'"
-        >
+        <div class="hero-proof" :aria-label="copy.benefitsLabel">
           <span v-for="(item, index) in copy.proof" :key="item" class="proof-item">
-            <svg
-              class="proof-icon"
-              viewBox="0 0 28 28"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.6"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <template v-if="index === 0">
-                <path d="M5 10h14v9H5z" />
-                <path d="M19 13h3v3h-3" />
-                <path d="m4 24 20-20" />
-              </template>
-              <template v-else-if="index === 1">
-                <path d="M7 16a5 5 0 0 0 10 0c0-3-5-9-5-9s-5 6-5 9Z" />
-                <path d="m22 5 .8 2.2L25 8l-2.2.8L22 11l-.8-2.2L19 8l2.2-.8Z" />
-                <path d="M4 23h12" />
-              </template>
-              <template v-else>
-                <path d="M5 18h18l-2 5H7z" />
-                <path d="M9 14c-2-2 2-3 0-5M14 14c-2-2 2-3 0-5M19 14c-2-2 2-3 0-5" />
-                <path d="m24 4 .7 2L27 7l-2.3.8L24 10l-.7-2.2L21 7l2.3-.9Z" />
-              </template>
-            </svg>
+            <SquareOff v-if="index === 0" class="proof-icon" aria-hidden="true" />
+            <PartyPopper v-else-if="index === 1" class="proof-icon" aria-hidden="true" />
+            <Bacon v-else class="proof-icon" aria-hidden="true" />
             <span class="proof-copy">{{ item }}</span>
           </span>
         </div>
@@ -513,20 +265,38 @@ watch(
         <div
           class="instruction-carousel"
           role="region"
-          aria-roledescription="carousel"
+          :aria-roledescription="copy.carouselRole"
           :aria-label="copy.carouselLabel"
         >
-          <div class="instruction-track" aria-live="off">
-            <Transition name="carousel-swap">
-              <figure :key="stepPage" class="instruction-card">
-                <div class="instruction-image-wrap">
-                  <img :src="stepsImages[stepPage]" :alt="copy.carouselLabel" loading="lazy" />
-                </div>
-                <figcaption class="instruction-caption">
-                  {{ copy.stepCaptions[stepPage] }}
-                </figcaption>
-              </figure>
-            </Transition>
+          <div class="instruction-layout">
+            <button
+              class="carousel-arrow instruction-arrow instruction-arrow-previous"
+              type="button"
+              :aria-label="copy.previousSlide"
+              @click="manuallyChangeStepPage(-1)"
+            >
+              <span aria-hidden="true">←</span>
+            </button>
+            <div class="instruction-track" aria-live="off">
+              <Transition :name="stepTransitionName">
+                <figure :key="stepPage" class="instruction-card">
+                  <div class="instruction-image-wrap">
+                    <img :src="stepsImages[stepPage]" :alt="copy.carouselLabel" loading="lazy" />
+                  </div>
+                  <figcaption class="instruction-caption">
+                    {{ copy.stepCaptions[stepPage] }}
+                  </figcaption>
+                </figure>
+              </Transition>
+            </div>
+            <button
+              class="carousel-arrow instruction-arrow instruction-arrow-next"
+              type="button"
+              :aria-label="copy.nextSlide"
+              @click="manuallyChangeStepPage(1)"
+            >
+              <span aria-hidden="true">→</span>
+            </button>
           </div>
           <div class="carousel-controls">
             <div class="carousel-pages" :aria-label="`${stepPage + 1} / ${stepPageCount}`">
@@ -542,22 +312,6 @@ watch(
               ></button>
             </div>
             <span class="carousel-counter">{{ stepPage + 1 }} / {{ stepPageCount }}</span>
-            <button
-              class="carousel-arrow"
-              type="button"
-              :aria-label="copy.previousSlide"
-              @click="manuallyChangeStepPage(-1)"
-            >
-              <span aria-hidden="true">←</span>
-            </button>
-            <button
-              class="carousel-arrow"
-              type="button"
-              :aria-label="copy.nextSlide"
-              @click="manuallyChangeStepPage(1)"
-            >
-              <span aria-hidden="true">→</span>
-            </button>
           </div>
         </div>
       </section>
@@ -566,9 +320,7 @@ watch(
         <div class="system-inner section-wrap">
           <div class="system-image">
             <img :src="systemImage" :alt="copy.parts[0]" loading="lazy" />
-            <span class="image-label">{{
-              locale === 'da' ? 'Hele sættet' : 'The complete set'
-            }}</span>
+            <span class="image-label">{{ copy.completeSetLabel }}</span>
           </div>
           <div class="system-copy">
             <p class="eyebrow"><span class="eyebrow-line"></span>{{ copy.systemEyebrow }}</p>
@@ -593,13 +345,7 @@ watch(
           </figure>
           <div class="parts-note">
             <span class="note-sparkle" aria-hidden="true">✳</span>
-            <p>
-              {{
-                locale === 'da'
-                  ? 'Når bagearkene er brugt, kan du nemt fylde op med nye.'
-                  : 'When your baking sheets are used, it is easy to stock up on fresh ones.'
-              }}
-            </p>
+            <p>{{ copy.partsNote }}</p>
           </div>
         </div>
       </section>
@@ -620,7 +366,7 @@ watch(
             <p class="size-range">{{ size.range }}</p>
             <div class="size-brands">
               <h3>{{ copy.compatible }}</h3>
-              <p>{{ locale === 'da' ? size.brands : size.brandsEn }}</p>
+              <p>{{ size.brands[locale] }}</p>
             </div>
           </article>
         </div>
@@ -654,7 +400,7 @@ watch(
         <div
           class="inspiration-carousel section-wrap"
           role="region"
-          aria-roledescription="carousel"
+          :aria-roledescription="copy.carouselRole"
           :aria-label="copy.inspirationCarouselLabel"
         >
           <div class="inspiration-viewport">
@@ -786,7 +532,7 @@ watch(
                   </option>
                 </select>
               </label>
-              <label class="quantity-field">
+              <label class="quantity-field system-extra-packs-field">
                 <span>{{ copy.systemExtraPacksLabel }}</span>
                 <input
                   v-model.number="systemExtraPackCount"
@@ -865,11 +611,7 @@ watch(
 
     <footer class="site-footer">
       <div class="footer-top section-wrap">
-        <a
-          class="wordmark footer-wordmark"
-          href="#"
-          :aria-label="locale === 'da' ? 'RenRist hjem' : 'RenRist home'"
-        >
+        <a class="wordmark footer-wordmark" href="#" :aria-label="copy.homeLabel">
           <img class="brand-logo" :src="footerBrandLogo" alt="" />
         </a>
         <p>{{ copy.footerLine }}</p>
@@ -878,7 +620,7 @@ watch(
         >
       </div>
       <div class="footer-bottom section-wrap">
-        <span>© RenRist</span>
+        <span>{{ copy.copyright }}</span>
         <span>{{ copy.footerNote }}</span>
       </div>
     </footer>

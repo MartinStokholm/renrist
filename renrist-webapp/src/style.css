@@ -338,6 +338,15 @@ h3 {
 
 .instruction-carousel {
   width: 100%;
+  --instruction-image-height: clamp(280px, 48vw, 510px);
+}
+
+.instruction-layout {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 780px) 44px;
+  justify-content: center;
+  width: min(100%, 868px);
+  margin-inline: auto;
 }
 
 .carousel-controls {
@@ -407,12 +416,14 @@ h3 {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   justify-items: center;
+  grid-column: 2;
   width: 100%;
+  overflow: hidden;
 }
 
 .instruction-card {
   grid-area: 1 / 1;
-  width: min(100%, 780px);
+  width: 100%;
   margin: 0;
 }
 
@@ -426,28 +437,62 @@ h3 {
   text-align: center;
 }
 
-.carousel-swap-enter-active,
-.carousel-swap-leave-active {
-  transition:
-    opacity 800ms ease,
-    transform 800ms ease;
+.instruction-forward-enter-active,
+.instruction-forward-leave-active,
+.instruction-backward-enter-active,
+.instruction-backward-leave-active {
+  transition: transform 800ms cubic-bezier(0.22, 0.61, 0.36, 1);
 }
 
-.carousel-swap-enter-from {
-  opacity: 0;
-  transform: translateX(18px);
+.instruction-forward-enter-from {
+  transform: translateX(100%);
 }
 
-.carousel-swap-leave-to {
-  opacity: 0;
-  transform: translateX(-18px);
+.instruction-forward-leave-to {
+  transform: translateX(-100%);
+}
+
+.instruction-backward-enter-from {
+  transform: translateX(-100%);
+}
+
+.instruction-backward-leave-to {
+  transform: translateX(100%);
 }
 
 .instruction-image-wrap {
-  position: relative;
-  height: clamp(280px, 48vw, 510px);
+  height: var(--instruction-image-height);
   overflow: hidden;
   background: #edede5;
+}
+
+.instruction-arrow {
+  grid-row: 1;
+  align-self: stretch;
+  width: 44px;
+  height: var(--instruction-image-height);
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.instruction-arrow-previous {
+  grid-column: 1;
+}
+
+.instruction-arrow-next {
+  grid-column: 3;
+}
+
+.instruction-arrow-previous:hover {
+  border-color: transparent;
+  background: linear-gradient(to left, rgb(140 191 71 / 14%), transparent);
+}
+
+.instruction-arrow-next:hover {
+  border-color: transparent;
+  background: linear-gradient(to right, rgb(140 191 71 / 14%), transparent);
 }
 
 .instruction-image-wrap img {
@@ -842,6 +887,10 @@ h3 {
   font-weight: 700;
 }
 
+.system-extra-packs-field {
+  margin-top: 16px;
+}
+
 .quantity-field input,
 .quantity-field select {
   width: 100%;
@@ -1112,8 +1161,16 @@ h3 {
     gap: 0;
   }
 
-  .instruction-image-wrap {
-    height: min(68vw, 360px);
+  .instruction-layout {
+    grid-template-columns: 40px minmax(0, 1fr) 40px;
+  }
+
+  .instruction-carousel {
+    --instruction-image-height: min(68vw, 360px);
+  }
+
+  .instruction-arrow {
+    width: 40px;
   }
 
   .carousel-controls {
