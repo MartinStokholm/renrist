@@ -107,6 +107,53 @@ video {
   transition: color 160ms ease;
 }
 
+.main-nav-order-link {
+  position: relative;
+}
+
+.returning-order-cue {
+  position: absolute;
+  top: calc(100% + 1px);
+  left: 50%;
+  width: 46px;
+  height: 46px;
+  pointer-events: none;
+  transform: translateX(-50%);
+  animation: refill-arrow-sway 1.8s ease-in-out infinite;
+}
+
+.returning-order-arrow {
+  width: 100%;
+  height: 100%;
+  color: var(--green-deep);
+}
+
+.returning-order-teaser {
+  position: absolute;
+  top: calc(100% - 5px);
+  left: 4px;
+  padding: 5px 8px;
+  border: 1px solid #e5e8dc;
+  background: #fffefa;
+  box-shadow: 0 5px 14px rgb(22 29 16 / 10%);
+  color: var(--green-deep);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+@keyframes refill-arrow-sway {
+  0%,
+  100% {
+    transform: translate(-50%, 0);
+  }
+
+  50% {
+    transform: translate(calc(-50% + 4px), -2px);
+  }
+}
+
 .main-nav a:hover,
 .text-link:hover {
   color: #658f30;
@@ -262,7 +309,8 @@ h3 {
   position: relative;
   min-height: 0;
   overflow: hidden;
-  border-radius: 0;
+  border-radius: 8px;
+  clip-path: inset(0 round 8px);
   background: #e7e8d9;
 }
 
@@ -271,7 +319,7 @@ h3 {
   width: 100%;
   height: auto;
   aspect-ratio: 16 / 9;
-  border-radius: 0;
+  border-radius: 8px;
   object-fit: contain;
   background: #e7e8d9;
 }
@@ -536,7 +584,7 @@ h3 {
 
 .image-label {
   position: absolute;
-  right: 14px;
+  left: 14px;
   bottom: 14px;
   padding: 9px 13px;
   background: var(--paper);
@@ -1114,7 +1162,7 @@ h3 {
   .hero-visual {
     min-height: 0;
     margin-right: 0;
-    border-radius: 0;
+    border-radius: 8px;
   }
 
   .hero-video {
@@ -1161,16 +1209,40 @@ h3 {
     gap: 0;
   }
 
-  .instruction-layout {
-    grid-template-columns: 40px minmax(0, 1fr) 40px;
+  .instruction-carousel {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    --instruction-image-height: min(68vw, 360px);
+    row-gap: 8px;
   }
 
-  .instruction-carousel {
-    --instruction-image-height: min(68vw, 360px);
+  .instruction-layout,
+  .carousel-controls {
+    display: contents;
+  }
+
+  .instruction-track {
+    grid-column: 1 / -1;
+    grid-row: 1;
   }
 
   .instruction-arrow {
-    width: 40px;
+    grid-row: 2;
+    align-self: center;
+    width: 32px;
+    height: 32px;
+    border: 1px solid #dfe3d6;
+    border-radius: 50%;
+  }
+
+  .instruction-arrow-previous {
+    grid-column: 1;
+    justify-self: center;
+  }
+
+  .instruction-arrow-next {
+    grid-column: 3;
+    justify-self: center;
   }
 
   .carousel-controls {
@@ -1178,8 +1250,17 @@ h3 {
   }
 
   .carousel-pages {
+    grid-column: 2;
+    grid-row: 2;
     gap: 6px;
     margin-right: 0;
+  }
+
+  .carousel-counter {
+    grid-column: 2;
+    grid-row: 3;
+    justify-self: center;
+    margin: 0;
   }
 
   .carousel-dot {
@@ -1192,7 +1273,13 @@ h3 {
     height: 37.2px;
   }
 
+  .carousel-arrow.instruction-arrow {
+    width: 32px;
+    height: 32px;
+  }
+
   .inspiration-slide {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px;
   }
 
@@ -1323,5 +1410,9 @@ h3 {
   *::after {
     scroll-behavior: auto !important;
     transition-duration: 0.01ms !important;
+  }
+
+  .returning-order-cue {
+    animation: none;
   }
 }

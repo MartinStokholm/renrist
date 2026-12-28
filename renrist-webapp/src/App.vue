@@ -53,11 +53,14 @@ const stepPageCount = computed(() => stepsImages.length)
 const stepTransitionDirection = ref<'forward' | 'backward'>('forward')
 const stepTransitionName = computed(() => `instruction-${stepTransitionDirection.value}`)
 const inspirationPage = ref(0)
-const inspirationPageCount = computed(() => Math.ceil(inspirationImages.length / 3))
+const inspirationItemsPerSlide = ref(3)
+const inspirationPageCount = computed(() =>
+  Math.ceil(inspirationImages.length / inspirationItemsPerSlide.value),
+)
 const inspirationSlides = computed(() =>
   Array.from({ length: inspirationPageCount.value }, (_, page) =>
-    Array.from({ length: 3 }, (_, index) => {
-      const number = (page * 3 + index) % inspirationImages.length
+    Array.from({ length: inspirationItemsPerSlide.value }, (_, index) => {
+      const number = (page * inspirationItemsPerSlide.value + index) % inspirationImages.length
       return { image: inspirationImages[number], number }
     }),
   ),
@@ -84,7 +87,9 @@ const previousInspirationPage = () => {
 
 const refillPackCount = ref(1)
 const systemExtraPackCount = ref(0)
+const hasVisitedBefore = ref(false)
 const orderEmail = 'esl@renrist.dk'
+const visitCountStorageKey = 'renrist-visit-count'
 const refillOrderTotal = computed(() => refillPackCount.value * productPrices.bakingPaperPack)
 const systemExtraPackTotal = computed(
   () => systemExtraPackCount.value * productPrices.bakingPaperPack,
@@ -132,6 +137,7 @@ const sendOrderEmail = (orderType: OrderType) => {
 
 let stepCarouselTimer: number | undefined
 let inspirationCarouselTimer: number | undefined
+let inspirationBreakpointQuery: MediaQueryList | undefined
 
 const restartStepCarouselTimer = () => {
   if (stepCarouselTimer !== undefined) {
@@ -145,6 +151,17 @@ const restartInspirationCarouselTimer = () => {
     window.clearInterval(inspirationCarouselTimer)
   }
   inspirationCarouselTimer = window.setInterval(nextInspirationPage, 8000)
+}
+
+const handleInspirationBreakpointChange = (event: MediaQueryListEvent) => {
+  const itemsPerSlide = event.matches ? 2 : 3
+  if (itemsPerSlide === inspirationItemsPerSlide.value) {
+    return
+  }
+
+  inspirationItemsPerSlide.value = itemsPerSlide
+  inspirationPage.value = 0
+  restartInspirationCarouselTimer()
 }
 
 const selectStepPage = (page: number) => {
@@ -169,6 +186,24 @@ const manuallyChangeInspirationPage = (direction: -1 | 1) => {
 }
 
 onMounted(() => {
+  try {
+    const storedVisitCount = Number.parseInt(
+      window.localStorage.getItem(visitCountStorageKey) ?? '0',
+      10,
+    )
+    const visitCount =
+      Number.isFinite(storedVisitCount) && storedVisitCount > 0 ? storedVisitCount : 0
+
+    hasVisitedBefore.value = visitCount > 0
+    window.localStorage.setItem(visitCountStorageKey, String(visitCount + 1))
+  } catch (error) {
+    console.warn('Unable to update the returning-visitor hint.', error)
+  }
+
+  inspirationBreakpointQuery = window.matchMedia('(max-width: 640px)')
+  inspirationItemsPerSlide.value = inspirationBreakpointQuery.matches ? 2 : 3
+  inspirationBreakpointQuery.addEventListener('change', handleInspirationBreakpointChange)
+
   stepCarouselTimer = window.setInterval(nextStepPage, 8000)
   inspirationCarouselTimer = window.setInterval(nextInspirationPage, 8000)
 })
@@ -180,6 +215,7 @@ onUnmounted(() => {
   if (inspirationCarouselTimer !== undefined) {
     window.clearInterval(inspirationCarouselTimer)
   }
+  inspirationBreakpointQuery?.removeEventListener('change', handleInspirationBreakpointChange)
 })
 
 watch(
@@ -202,7 +238,24 @@ watch(
         <a href="#how-it-works">{{ copy.nav.how }}</a>
         <a href="#the-system">{{ copy.nav.system }}</a>
         <a href="#sizes">{{ copy.nav.sizes }}</a>
-        <a href="#contact">{{ copy.nav.contact }}</a>
+        <a class="main-nav-order-link" :href="hasVisitedBefore ? '#refill-order' : '#contact'">
+          {{ copy.nav.contact }}
+          <span v-if="hasVisitedBefore" class="returning-order-cue">
+            <svg
+              class="returning-order-arrow"
+              viewBox="0 0 64 64"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M58 58C45 51 37 43 32 34C27 25 28 16 32 8M22 18l10-10 10 10" />
+            </svg>
+            <span class="returning-order-teaser">{{ copy.refillTeaser }}</span>
+          </span>
+        </a>
       </nav>
       <button
         class="language-toggle"
@@ -470,7 +523,7 @@ watch(
             <p>{{ copy.contactIntro }}</p>
           </div>
           <div class="order-options">
-            <form class="order-card" @submit.prevent="sendOrderEmail('refill')">
+            <form id="refill-order" class="order-card" @submit.prevent="sendOrderEmail('refill')">
               <h3>{{ copy.refillTitle }}</h3>
               <p>{{ copy.refillIntro }}</p>
               <img class="order-card-image" :src="paperImage" :alt="copy.parts[2]" loading="lazy" />
@@ -506,7 +559,7 @@ watch(
               <div class="order-prices">
                 <p>
                   <span>
-                    {{ refillPackCount }} {{ copy.paperPackUnit }} ×
+                    {{ refillPackCount }} {{ copy.paperPackUnit(refillPackCount) }} ×
                     {{ productPrices.bakingPaperPack }} {{ productPrices.currency }}
                   </span>
                   <strong>
@@ -565,7 +618,8 @@ watch(
                 <p>
                   <span>
                     {{ copy.fullSetPriceDetail }} + {{ productPrices.includedPaperPacks }}
-                    {{ copy.paperPackUnit }} {{ copy.includedWord }}
+                    {{ copy.paperPackUnit(productPrices.includedPaperPacks) }}
+                    {{ copy.includedWord }}
                   </span>
                   <strong>{{ productPrices.fullSet }} {{ productPrices.currency }}</strong>
                 </p>
