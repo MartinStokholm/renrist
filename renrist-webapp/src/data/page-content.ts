@@ -76,6 +76,12 @@ const localizedCopy = {
     askQuestion: 'Ask a question',
     refillTitle: 'More oven paper',
     refillIntro: 'Order perforated oven paper for your Renrist system.',
+    refillOffer: (bundleSize: number, bundlePrice: number, savingsPercent: number) =>
+      `Buy ${bundleSize} for ${bundlePrice} DKK — save ${savingsPercent}%.`,
+    refillBundleLine: (bundleCount: number, bundleSize: number) =>
+      bundleCount === 1
+        ? `${bundleSize} packs of oven paper`
+        : `${bundleCount} × ${bundleSize} packs of oven paper`,
     systemOrderTitle: 'A complete system',
     systemOrderIntro: (includedPacks: number) =>
       `Choose Model 1, 2 or 3 and any extra packs of oven paper. The full set includes ${includedPacks} packs.`,
@@ -83,7 +89,8 @@ const localizedCopy = {
     paperPacksLabel: 'Number of packs of oven paper',
     systemExtraPacksLabel: 'Additional packs of oven paper',
     paperPackUnit: (count: number) => (count === 1 ? 'pack of oven paper' : 'packs of oven paper'),
-    includedWord: 'included',
+    includedPaperLine: (count: number) =>
+      `${count} ${count === 1 ? 'pack' : 'packs'} of oven paper`,
     totalLabel: 'Total',
     orderPaper: 'Order oven paper',
     refillTeaser: 'Need more oven paper?',
@@ -200,14 +207,20 @@ const localizedCopy = {
     askQuestion: 'Stil et spørgsmål',
     refillTitle: 'Stegepapir',
     refillIntro: 'Bestil stegepapir til dit Renrist-system.',
+    refillOffer: (bundleSize: number, bundlePrice: number, savingsPercent: number) =>
+      `Køb ${bundleSize} for ${bundlePrice} DKK — spar ${savingsPercent}%.`,
+    refillBundleLine: (bundleCount: number, bundleSize: number) =>
+      bundleCount === 1
+        ? `${bundleSize} pakker stegepapir`
+        : `${bundleCount} × ${bundleSize} pakker stegepapir`,
     systemOrderTitle: 'Et komplet stegesystem',
     systemOrderIntro: (includedPacks: number) =>
       `Vælg Model 1, 2 eller 3 og eventuelle ekstra pakker stegepapir. Sættet indeholder ${includedPacks} pakker.`,
     modelSelectorLabel: 'Vælg model',
     paperPacksLabel: 'Antal pakker stegepapir',
     systemExtraPacksLabel: 'Ekstra pakker stegepapir',
-    paperPackUnit: (count: number) => (count === 1 ? 'pakke' : 'pakker'),
-    includedWord: 'inkluderet',
+    paperPackUnit: (count: number) => `${count === 1 ? 'pakke' : 'pakker'} stegepapir`,
+    includedPaperLine: (count: number) => `${count} ${count === 1 ? 'pakke' : 'pakker'} stegepapir`,
     totalLabel: 'I alt',
     orderPaper: 'Bestil stegepapir',
     refillTeaser: 'Skal du bruge mere stegepapir?',

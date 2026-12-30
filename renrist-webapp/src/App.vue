@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { Bacon, PartyPopper, Ruler, SquareOff } from '@lucide/vue'
-import { productPrices } from './data/product-prices'
+import { getBakingPaperPriceBreakdown, productPrices } from './data/product-prices'
 import { getLandingCopy, type Locale, type OrderType } from './data/page-content'
 import { productSizes } from './data/product-sizes'
 import brandLogo from '../assets/brand_logo.JPG?url'
@@ -90,10 +90,25 @@ const systemExtraPackCount = ref(0)
 const hasVisitedBefore = ref(false)
 const orderEmail = 'esl@renrist.dk'
 const visitCountStorageKey = 'renrist-visit-count'
-const refillOrderTotal = computed(() => refillPackCount.value * productPrices.bakingPaperPack)
-const systemExtraPackTotal = computed(
-  () => systemExtraPackCount.value * productPrices.bakingPaperPack,
+const refillPricing = computed(() => getBakingPaperPriceBreakdown(refillPackCount.value))
+const refillBundleCount = computed(() => refillPricing.value.bundleCount)
+const refillSinglePackCount = computed(() => refillPricing.value.singlePackCount)
+const refillOrderTotal = computed(() => refillPricing.value.total)
+const refillBundleSavingsPercent = Math.round(
+  ((productPrices.bakingPaperBundlePackCount * productPrices.bakingPaperPack -
+    productPrices.bakingPaperBundlePrice) /
+    (productPrices.bakingPaperBundlePackCount * productPrices.bakingPaperPack)) *
+    100,
 )
+const refillBundleOffer = computed(() =>
+  copy.value.refillOffer(
+    productPrices.bakingPaperBundlePackCount,
+    productPrices.bakingPaperBundlePrice,
+    refillBundleSavingsPercent,
+  ),
+)
+const systemExtraPricing = computed(() => getBakingPaperPriceBreakdown(systemExtraPackCount.value))
+const systemExtraPackTotal = computed(() => systemExtraPricing.value.total)
 const systemOrderTotal = computed(() => productPrices.fullSet + systemExtraPackTotal.value)
 const questionEmailHref = computed(() => {
   const { questionSubject, questionBody } = copy.value.email
@@ -526,6 +541,7 @@ watch(
             <form id="refill-order" class="order-card" @submit.prevent="sendOrderEmail('refill')">
               <h3>{{ copy.refillTitle }}</h3>
               <p>{{ copy.refillIntro }}</p>
+              <p class="refill-offer">{{ refillBundleOffer }}</p>
               <img class="order-card-image" :src="paperImage" :alt="copy.parts[2]" loading="lazy" />
               <label class="quantity-field">
                 <span>{{ copy.paperPacksLabel }}</span>
@@ -557,14 +573,43 @@ watch(
                 </button>
               </div>
               <div class="order-prices">
-                <p>
+                <p v-if="refillBundleCount > 0">
                   <span>
-                    {{ refillPackCount }} {{ copy.paperPackUnit(refillPackCount) }} ×
-                    {{ productPrices.bakingPaperPack }} {{ productPrices.currency }}
+                    {{
+                      copy.refillBundleLine(
+                        refillBundleCount,
+                        productPrices.bakingPaperBundlePackCount,
+                      )
+                    }}
                   </span>
-                  <strong>
-                    {{ copy.totalLabel }}: {{ refillOrderTotal }} {{ productPrices.currency }}
+                  <strong class="included-paper-prices">
+                    <del>
+                      {{
+                        refillBundleCount *
+                        productPrices.bakingPaperBundlePackCount *
+                        productPrices.bakingPaperPack
+                      }}
+                      {{ productPrices.currency }}
+                    </del>
+                    <span>
+                      {{ refillBundleCount * productPrices.bakingPaperBundlePrice }}
+                      {{ productPrices.currency }}
+                    </span>
                   </strong>
+                </p>
+                <p v-if="refillSinglePackCount > 0">
+                  <span>
+                    {{ refillSinglePackCount }}
+                    {{ copy.paperPackUnit(refillSinglePackCount) }}
+                  </span>
+                  <strong
+                    >{{ refillSinglePackCount * productPrices.bakingPaperPack }}
+                    {{ productPrices.currency }}</strong
+                  >
+                </p>
+                <p class="order-total">
+                  <span>{{ copy.totalLabel }}</span>
+                  <strong>{{ refillOrderTotal }} {{ productPrices.currency }}</strong>
                 </p>
               </div>
             </form>
@@ -617,18 +662,51 @@ watch(
               <div class="order-prices">
                 <p>
                   <span>
-                    {{ copy.fullSetPriceDetail }} + {{ productPrices.includedPaperPacks }}
-                    {{ copy.paperPackUnit(productPrices.includedPaperPacks) }}
-                    {{ copy.includedWord }}
+                    {{ copy.fullSetPriceDetail }}
                   </span>
                   <strong>{{ productPrices.fullSet }} {{ productPrices.currency }}</strong>
                 </p>
                 <p>
                   <span>
-                    {{ systemExtraPackCount }} × {{ productPrices.bakingPaperPack }}
-                    {{ productPrices.currency }}
+                    {{ copy.includedPaperLine(productPrices.includedPaperPacks) }}
                   </span>
-                  <strong>{{ systemExtraPackTotal }} {{ productPrices.currency }}</strong>
+                  <strong class="included-paper-prices">
+                    <del>
+                      {{ productPrices.includedPaperPacks * productPrices.bakingPaperPack }}
+                      {{ productPrices.currency }}
+                    </del>
+                    <span>0 {{ productPrices.currency }}</span>
+                  </strong>
+                </p>
+                <p v-if="systemExtraPricing.bundleCount > 0">
+                  <span>
+                    {{
+                      copy.refillBundleLine(
+                        systemExtraPricing.bundleCount,
+                        productPrices.bakingPaperBundlePackCount,
+                      )
+                    }}
+                  </span>
+                  <strong class="included-paper-prices">
+                    <del>
+                      {{
+                        systemExtraPricing.bundleCount *
+                        productPrices.bakingPaperBundlePackCount *
+                        productPrices.bakingPaperPack
+                      }}
+                      {{ productPrices.currency }}
+                    </del>
+                    <span> {{ systemExtraPricing.bundleTotal }} {{ productPrices.currency }} </span>
+                  </strong>
+                </p>
+                <p v-if="systemExtraPricing.singlePackCount > 0">
+                  <span>
+                    {{ systemExtraPricing.singlePackCount }}
+                    {{ copy.paperPackUnit(systemExtraPricing.singlePackCount) }}
+                  </span>
+                  <strong
+                    >{{ systemExtraPricing.singlePackTotal }} {{ productPrices.currency }}</strong
+                  >
                 </p>
                 <p class="order-total">
                   <span>{{ copy.totalLabel }}</span>
