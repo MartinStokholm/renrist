@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { Bacon, PartyPopper, Ruler, SquareOff } from '@lucide/vue'
 import { getBakingPaperPriceBreakdown, productPrices } from './data/product-prices'
 import { getLandingCopy, type Locale, type OrderType } from './data/page-content'
@@ -54,6 +54,9 @@ const stepTransitionDirection = ref<'forward' | 'backward'>('forward')
 const stepTransitionName = computed(() => `instruction-${stepTransitionDirection.value}`)
 const inspirationPage = ref(0)
 const inspirationItemsPerSlide = ref(3)
+const inspirationTrackIndex = ref(1)
+const inspirationTrackTransitionEnabled = ref(true)
+const inspirationTransitioning = ref(false)
 const inspirationPageCount = computed(() =>
   Math.ceil(inspirationImages.length / inspirationItemsPerSlide.value),
 )
@@ -65,6 +68,28 @@ const inspirationSlides = computed(() =>
     }),
   ),
 )
+const inspirationTrackSlides = computed(() => {
+  const slides = inspirationSlides.value
+  const firstSlide = slides[0]
+  const lastSlide = slides[slides.length - 1]
+
+  return firstSlide && lastSlide ? [lastSlide, ...slides, firstSlide] : slides
+})
+
+const resetInspirationTrack = (index: number) => {
+  inspirationTrackTransitionEnabled.value = false
+  inspirationTrackIndex.value = index
+  inspirationTransitioning.value = true
+
+  void nextTick(() => {
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        inspirationTrackTransitionEnabled.value = true
+        inspirationTransitioning.value = false
+      })
+    })
+  })
+}
 
 const nextStepPage = () => {
   stepTransitionDirection.value = 'forward'
@@ -77,12 +102,35 @@ const previousStepPage = () => {
 }
 
 const nextInspirationPage = () => {
-  inspirationPage.value = (inspirationPage.value + 1) % inspirationPageCount.value
+  if (inspirationTransitioning.value) {
+    return
+  }
+
+  inspirationTransitioning.value = true
+  if (inspirationPage.value === inspirationPageCount.value - 1) {
+    inspirationPage.value = 0
+    inspirationTrackIndex.value = inspirationPageCount.value + 1
+    return
+  }
+
+  inspirationPage.value += 1
+  inspirationTrackIndex.value += 1
 }
 
 const previousInspirationPage = () => {
-  inspirationPage.value =
-    (inspirationPage.value - 1 + inspirationPageCount.value) % inspirationPageCount.value
+  if (inspirationTransitioning.value) {
+    return
+  }
+
+  inspirationTransitioning.value = true
+  if (inspirationPage.value === 0) {
+    inspirationPage.value = inspirationPageCount.value - 1
+    inspirationTrackIndex.value = 0
+    return
+  }
+
+  inspirationPage.value -= 1
+  inspirationTrackIndex.value -= 1
 }
 
 const refillPackCount = ref(1)
@@ -153,6 +201,7 @@ const sendOrderEmail = (orderType: OrderType) => {
 let stepCarouselTimer: number | undefined
 let inspirationCarouselTimer: number | undefined
 let inspirationBreakpointQuery: MediaQueryList | undefined
+let inspirationSwipeStartX: number | undefined
 
 const restartStepCarouselTimer = () => {
   if (stepCarouselTimer !== undefined) {
@@ -169,13 +218,14 @@ const restartInspirationCarouselTimer = () => {
 }
 
 const handleInspirationBreakpointChange = (event: MediaQueryListEvent) => {
-  const itemsPerSlide = event.matches ? 2 : 3
+  const itemsPerSlide = event.matches ? 4 : 3
   if (itemsPerSlide === inspirationItemsPerSlide.value) {
     return
   }
 
   inspirationItemsPerSlide.value = itemsPerSlide
   inspirationPage.value = 0
+  resetInspirationTrack(1)
   restartInspirationCarouselTimer()
 }
 
@@ -191,13 +241,57 @@ const manuallyChangeStepPage = (direction: -1 | 1) => {
 }
 
 const selectInspirationPage = (page: number) => {
+  if (inspirationTransitioning.value || page === inspirationPage.value) {
+    return
+  }
+
   inspirationPage.value = page
+  inspirationTrackIndex.value = page + 1
+  inspirationTransitioning.value = true
   restartInspirationCarouselTimer()
 }
 
 const manuallyChangeInspirationPage = (direction: -1 | 1) => {
   direction === 1 ? nextInspirationPage() : previousInspirationPage()
   restartInspirationCarouselTimer()
+}
+
+const handleInspirationTouchStart = (event: TouchEvent) => {
+  if (inspirationItemsPerSlide.value !== 4) {
+    return
+  }
+  inspirationSwipeStartX = event.changedTouches.item(0)?.clientX
+}
+
+const handleInspirationTouchEnd = (event: TouchEvent) => {
+  const startX = inspirationSwipeStartX
+  const endX = event.changedTouches.item(0)?.clientX
+  inspirationSwipeStartX = undefined
+
+  if (
+    inspirationItemsPerSlide.value !== 4 ||
+    startX === undefined ||
+    endX === undefined ||
+    Math.abs(endX - startX) < 40
+  ) {
+    return
+  }
+
+  manuallyChangeInspirationPage(endX < startX ? 1 : -1)
+}
+
+const handleInspirationTrackTransitionEnd = (event: TransitionEvent) => {
+  if (event.target !== event.currentTarget) {
+    return
+  }
+
+  if (inspirationTrackIndex.value === 0) {
+    resetInspirationTrack(inspirationPageCount.value)
+  } else if (inspirationTrackIndex.value === inspirationPageCount.value + 1) {
+    resetInspirationTrack(1)
+  } else {
+    inspirationTransitioning.value = false
+  }
 }
 
 onMounted(() => {
@@ -216,7 +310,7 @@ onMounted(() => {
   }
 
   inspirationBreakpointQuery = window.matchMedia('(max-width: 640px)')
-  inspirationItemsPerSlide.value = inspirationBreakpointQuery.matches ? 2 : 3
+  inspirationItemsPerSlide.value = inspirationBreakpointQuery.matches ? 4 : 3
   inspirationBreakpointQuery.addEventListener('change', handleInspirationBreakpointChange)
 
   stepCarouselTimer = window.setInterval(nextStepPage, 8000)
@@ -266,7 +360,11 @@ watch(
               stroke-linejoin="round"
               aria-hidden="true"
             >
-              <path d="M58 58C45 51 37 43 32 34C27 25 28 16 32 8M22 18l10-10 10 10" />
+              <path
+                class="returning-order-arrow-desktop"
+                d="M58 58C45 51 37 43 32 34C27 25 28 16 32 8M22 18l10-10 10 10"
+              />
+              <path class="returning-order-arrow-mobile" d="M32 58V8M23 17l9-9 9 9" />
             </svg>
             <span class="returning-order-teaser">{{ copy.refillTeaser }}</span>
           </span>
@@ -471,19 +569,25 @@ watch(
           :aria-roledescription="copy.carouselRole"
           :aria-label="copy.inspirationCarouselLabel"
         >
-          <div class="inspiration-viewport">
+          <div
+            class="inspiration-viewport"
+            @touchstart.passive="handleInspirationTouchStart"
+            @touchend.passive="handleInspirationTouchEnd"
+          >
             <div
               class="inspiration-track"
+              :class="{ 'is-resetting': !inspirationTrackTransitionEnabled }"
               :style="{
-                width: `${inspirationPageCount * 100}%`,
-                transform: `translateX(-${(inspirationPage * 100) / inspirationPageCount}%)`,
+                width: `${(inspirationPageCount + 2) * 100}%`,
+                transform: `translateX(-${(inspirationTrackIndex * 100) / (inspirationPageCount + 2)}%)`,
               }"
+              @transitionend="handleInspirationTrackTransitionEnd"
             >
               <div
-                v-for="(slide, slideIndex) in inspirationSlides"
+                v-for="(slide, slideIndex) in inspirationTrackSlides"
                 :key="slideIndex"
                 class="inspiration-slide"
-                :style="{ flex: `0 0 ${100 / inspirationPageCount}%` }"
+                :style="{ flex: `0 0 ${100 / (inspirationPageCount + 2)}%` }"
               >
                 <figure v-for="item in slide" :key="item.number">
                   <img :src="item.image" :alt="copy.imageAlt[item.number]" loading="lazy" />
@@ -491,7 +595,7 @@ watch(
               </div>
             </div>
           </div>
-          <div class="carousel-controls">
+          <div class="carousel-controls inspiration-controls">
             <div
               class="carousel-pages"
               :aria-label="`${inspirationPage + 1} / ${inspirationPageCount}`"
